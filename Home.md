@@ -1,5 +1,3 @@
-Welcome to the hexitec-detector wiki!
-
 # The Hexitec 2x2 Deployment Guide
 This guide outlines the details for deploying the system in terms of the fibre connections and network configuration requirement. The initial version will exclude the deeper details of configuring the network card on the PC itself.
 
@@ -24,7 +22,51 @@ This part is beyond the current scope of the guide
 
 ## Configuring network interface in the FEM
 
-TBA
+### Configuring IP addresses
+
+Setting the IP addresses for the FEM is done using the Python software.
+The configuration file (.cfg) fed to odin_server has a section for configuring the IP addresses for the FEM(s):
+
+    [adapter.hexitec]
+    module = hexitec.adapter.HexitecAdapter
+
+    fem_0 =
+        ip_addr = 192.168.0.122,
+        port = 8070,
+        id = 0,
+        server_ctrl_ip = 10.0.2.2,
+        camera_ctrl_ip = 10.0.2.1,
+        server_data_ip = 10.0.4.2,
+        camera_data_ip = 10.0.4.1
+
+As is implied by the above section, this config file will set the IP addresses for both the PC and the FEM.
+
+### Configuring MAC Addresses
+
+Setting the correct MAC addresses within the FEM(s) is crucial, otherwise any packets sent by a FEM will be discarded at the network layer by the receiving PC(s). The ambition is to make this configurable using Python scripting in the same way it is possible with the QemII project. But at the time of writing (October 2020) this can only be updated by recompiling the firmware project with the correct values. The hardware register values for the Control and Data MAC addresses look as follows:
+
+    0xD2F00300, 
+    0x00000062, 
+    0x0102000a,       # FEM, Control IP address
+    0xd3f0LSAA,       # Port, MAC [LSB]
+    0xBBCCDDMS,       # MAC [MSB]
+    0x0202000a
+    0xD2f00400,
+    0x00000062, 
+    0x0104000a,       # FEM, Data IP address
+    0xd3f0LS00,       # Port, MAC [LSB]
+    0x112233MS,       # MAC [MSB]
+    0x0204000a
+
+Note that the values of the surrounding registers configure the PC interface. Also note the order in the registers is Least to Most, whereas the same information is generally presented in the order of Most to Least, such as the output of the `ifconfig` command below:
+
+    NIC1: flags=4099<UP,BROADCAST,MULTICAST>  mtu 9216
+    CTRL    inet 10.0.2.2  netmask 255.255.255.0  broadcast 10.0.2.255
+            ether MS:DD:CC:BB:AA:LS  txqueuelen 1000  (Ethernet)
+    
+    NIC2: flags=4099<UP,BROADCAST,MULTICAST>  mtu 9216
+    DATA    inet 10.0.4.2  netmask 255.255.255.0  broadcast 10.0.4.255
+            ether MS:33:22:11:00:LS  txqueuelen 1000  (Ethernet)
 
 ## Configure network interfaces in the software
 
