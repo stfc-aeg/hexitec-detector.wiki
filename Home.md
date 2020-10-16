@@ -42,6 +42,7 @@ The configuration file (.cfg) fed to odin_server has a section for configuring t
 As is implied by the above section, this config file will set the IP addresses for both the PC and the FEM.
 
 ### Configuring MAC Addresses
+**THE INFORMATION IN THIS SUBSECTION HAS BEEN SUPERSEDED BY THE NEW VERSION OF THE FIRMWARE - TO BE TESTED SHORTLY**
 
 Setting the correct MAC addresses within the FEM(s) is crucial, otherwise any packets sent by a FEM will be discarded at the network layer by the receiving PC(s). The ambition is to make this configurable using Python scripting in the same way it is possible with the QemII project. But at the time of writing (October 2020) this can only be updated by recompiling the firmware project with the correct values. The hardware register values for the Control and Data MAC addresses look as follows:
 
