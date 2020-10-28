@@ -14,7 +14,7 @@ TBA
 
 ## Connecting the fibre-optic cables to the fem
 
-TBA
+With the supporting PCBs connected to the FEM, it can only lie comfortably on one side. In this orientation, the topmost port and fitted transceiver is the Control path. The bottom port is the Data path. The fibre-optic cables are labelled Data and Control respectively at both ends.
 
 ## Configuring Network interface in Linux
 
@@ -41,25 +41,20 @@ The configuration file (.cfg) fed to odin_server has a section for configuring t
 
 As is implied by the above section, this config file will set the IP addresses for both the PC and the FEM.
 
-### Configuring MAC Addresses
-**THE INFORMATION IN THIS SUBSECTION HAS BEEN SUPERSEDED BY THE NEW VERSION OF THE FIRMWARE - TO BE TESTED SHORTLY**
+### Configuring Addresses in the FEM
 
-Setting the correct MAC addresses within the FEM(s) is crucial, otherwise any packets sent by a FEM will be discarded at the network layer by the receiving PC(s). The ambition is to make this configurable using Python scripting in the same way it is possible with the QemII project. But at the time of writing (October 2020) this can only be updated by recompiling the firmware project with the correct values. The hardware register values for the Control and Data MAC addresses look as follows:
+Setting the correct MAC addresses within the FEM(s) are crucial, otherwise any packets sent by a FEM will be discarded at the network layer by the receiving PC(s). The ambition is to make this configurable using Python scripting in the same way that it's possible in the QemII project. The hardware register values for the Data MAC addresses look as follows:
 
-    0xD2F00300, 
-    0x00000062, 
-    0x0102000a,       # FEM, Control IP address
-    0xd3f0LSAA,       # Port, MAC [LSB]
-    0xBBCCDDMS,       # MAC [MSB]
-    0x0202000a
-    0xD2f00400,
-    0x00000062, 
-    0x0104000a,       # FEM, Data IP address
-    0xd3f0LS00,       # Port, MAC [LSB]
-    0x112233MS,       # MAC [MSB]
-    0x0204000a
+    0x00000000 = 00000062		# FEM MAC [MSB]
+    0x00000001 = 699c0400		# PC MAC [MSB], FEM MAC [LSB]
+    0x00000002 = acba60b4		# PC MAC [LSB]
+    ...
+    0x00000006 = 000a77b8		# PC IP [MSB], (77b8 unrelated)
+    0x00000007 = 000a0204		# FEM IP [MSB], PC IP [LSB] 
+    0x00000008 = d2f00104		# TX Port, FEM IP [LSB]
+    0x00000009 = 0008d3f0		# RX Port
 
-Note that the values of the surrounding registers configure the PC interface. Also note the order in the registers is Least to Most, whereas the same information is generally presented in the order of Most to Least, such as the output of the `ifconfig` command below:
+Registers 0x00000000 through 0x00000002 configure the FEM and PC MAC adresses, in reverse double hex order. To illustrate this, the FEM's 62:00:00:00:00:04 becomes xxxx0400 (matches half of 0x00000001) and  00000063 (0x00000000). The PC's 9c:69:b4:60:ba:ac becomes acba60b4 (0x00000002) and 699cxxx (0x00000001). The order in all of the registers is Least to Most. Whereas the same information on Linux is generally presented in the order of Most to Least, such as the output of the `ifconfig` command below. The PC IP address (10.0.4.2, hex: 0a.00.04.02) becomes 000a (half of 0x00000006) and 0204 (half of 0x00000007).
 
     NIC1: flags=4099<UP,BROADCAST,MULTICAST>  mtu 9216
     CTRL    inet 10.0.2.2  netmask 255.255.255.0  broadcast 10.0.2.255
