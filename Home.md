@@ -1,36 +1,37 @@
 # The Hexitec 2x2 Deployment Guide
-This guide outlines the details for deploying the system in terms of the fibre connections and network configuration requirement. The initial version will exclude the deeper details of configuring the network card on the PC itself.
+
+This guide outlines the details for deploying the system in terms of the fibre connections and network configuration requirements. It excludes the deeper details of configuring the network card on the PC itself.
 
 ## The required fibre-optic equipment
 
-In order to connect up the PC and the fem board, the corresponding port on the fem and the PC needs to be fitted with a optical transceiver module at either end and connected together using a multimode fibre optic cable. These items were ordered from FS.com to connect the Data port on the PC with the Data port on the fem and similiarly the Control port together:
+In order to connect up the PC and the FEM board, the corresponding port on the FEM and the PC needs to be connected together using a multimode fibre optic cable. On the FEM end, it needs to be fitted with an optical transceiver module. To connect the Data port on the PC with the Data port on the FEM, and the Control ports together, these items were ordered from FS.com:
 
-* 10m (33ft) MTP® Female 12 Fibres Type B Plenum (OFNP) OM4 50/125 Multimode Elite Trunk Cable
+* 10m (33ft) MTP® FEMale 12 Fibres Type B Plenum (OFNP) OM4 50/125 Multimode Elite Trunk Cable
 * Intel E40GQSFPSR Compatible 40GBASE-SR4 QSFP+ 850nm 150m MTP/MPO DOM Optical Transceiver Module
 
 ## Connecting the fibre-optic cables to the PC
 
-TBA
+No transceiver module is required on the PC side, ensure that each fibre is connected to the correct network card. Relevant network card information can be obtained using `/sbin/ifconfig/`, `/sbin/ethtool/`, and `dmesg`. If the FEM is powered up, connecting a fibre to a given network card will change its link status to up.
 
-## Connecting the fibre-optic cables to the fem
+## Connecting the fibre-optic cables to the FEM
 
-With the supporting PCBs connected to the FEM, it can only lie comfortably on one side. In this orientation, the topmost port and fitted transceiver is the Control path. The bottom port is the Data path. The fibre-optic cables are labelled Data and Control respectively at both ends.
+With the supporting PCBs connected to the FEM, it can only lie comfortably on one side. In this orientation, the topmost port is the Control path. The bottom port is the Data path. The fibre-optic cables are labelled Data and Control respectively at both ends. There will be a clicking noise when a fibre has been pushed all the way into a transceiver.
 
 ## Configuring Network interface in Linux
 
-This part is beyond the current scope of the guide
+This part is beyond the scope of the guide.
 
 ## Configuring network interface in the FEM
 
-### Configuring IP addresses
+### Configuring Addresses in the Software
 
-Setting the IP addresses for the FEM is done using the Python software.
+Setting the Control and Data IP addresses is done using the Python software.
 The configuration file (.cfg) fed to odin_server has a section for configuring the IP addresses for the FEM(s):
 
     [adapter.hexitec]
     module = hexitec.adapter.HexitecAdapter
 
-    fem_0 =
+    FEM_0 =
         ip_addr = 192.168.0.122,
         port = 8070,
         id = 0,
@@ -39,22 +40,22 @@ The configuration file (.cfg) fed to odin_server has a section for configuring t
         server_data_ip = 10.0.4.2,
         camera_data_ip = 10.0.4.1
 
-As is implied by the above section, this config file will set the IP addresses for both the PC and the FEM.
+As is implied by the above, this config file will set the IP addresses for both the PC and the FEM.
 
 ### Configuring Addresses in the FEM
 
-Setting the correct MAC addresses within the FEM(s) are crucial, otherwise any packets sent by a FEM will be discarded at the network layer by the receiving PC(s). The ambition is to make this configurable using Python scripting in the same way that it's possible in the QemII project. The hardware register values for the Data MAC addresses look as follows:
+Setting the correct MAC addresses within the FEM are crucial, otherwise any packets sent by a FEM will be discarded at the network layer by the receiving PC. The ambition is to make this configurable using Python scripting in the same way that it's possible in the QemII project. The hardware register values for the Data path look as follows:
 
     0x00000000 = 00000062		# FEM MAC [MSB]
     0x00000001 = 699c0400		# PC MAC [MSB], FEM MAC [LSB]
     0x00000002 = acba60b4		# PC MAC [LSB]
     ...
-    0x00000006 = 000a77b8		# PC IP [MSB], (77b8 unrelated)
+    0x00000006 = 000a77b8		# PC IP [MSB], (77b8 is unrelated)
     0x00000007 = 000a0204		# FEM IP [MSB], PC IP [LSB] 
     0x00000008 = d2f00104		# TX Port, FEM IP [LSB]
     0x00000009 = 0008d3f0		# RX Port
 
-Registers 0x00000000 through 0x00000002 configure the FEM and PC MAC adresses, in reverse double hex order. To illustrate this, the FEM's 62:00:00:00:00:04 becomes xxxx0400 (matches half of 0x00000001) and  00000063 (0x00000000). The PC's 9c:69:b4:60:ba:ac becomes acba60b4 (0x00000002) and 699cxxx (0x00000001). The order in all of the registers is Least to Most. Whereas the same information on Linux is generally presented in the order of Most to Least, such as the output of the `ifconfig` command below. The PC IP address (10.0.4.2, hex: 0a.00.04.02) becomes 000a (half of 0x00000006) and 0204 (half of 0x00000007).
+Registers 0x00000000 through 0x00000002 configure the FEM and PC MAC adresses, in reverse double hex order. What does this mean? If the FEM's MAC address is 62:00:00:00:00:04, that becomes xxxx0400 (matches half of 0x00000001) and  00000063 (0x00000000). The PC's 9c:69:b4:60:ba:ac becomes acba60b4 (0x00000002) and 699cxxx (0x00000001). So the order in all of the registers is Least to Most. Whereas the same information on Linux is generally presented in the order of Most to Least, such as the output of the `ifconfig` command below. The PC IP address (10.0.4.2, hex: 0a.00.04.02) becomes 000a (half of 0x00000006) and 0204 (half of 0x00000007). Beware that several of these values span more than one address. For example, if the PC IP address would be contained in register address 0x000000XX, that would appear as 000a0204. The TX (61,650, hex: f0d2) and RX (61,651, hex: f0d3) ports are also in reverse order. Hence addresses 0x00000008 and 0x00000009 contain the values d2f0 and d3f0 respectively.
 
     NIC1: flags=4099<UP,BROADCAST,MULTICAST>  mtu 9216
     CTRL    inet 10.0.2.2  netmask 255.255.255.0  broadcast 10.0.2.255
@@ -64,31 +65,8 @@ Registers 0x00000000 through 0x00000002 configure the FEM and PC MAC adresses, i
     DATA    inet 10.0.4.2  netmask 255.255.255.0  broadcast 10.0.4.255
             ether MS:33:22:11:00:LS  txqueuelen 1000  (Ethernet)
 
-## Configure network interfaces in the software
-
-TBA
-
 ## Anything else?
 
 TBA
 
 ***
-
-**Something involved**
-`here be code?`
-* an unordered list
-* continuing
-
-1. an ordered list
-2. continues
-
-> here's a block quote
-
-
-
-
-Markdown has two types of links: inline and reference. For both types of links, the text you want to display to the user is placed in square brackets. For example, if you want your link to display the text “GitHub”, you write [GitHub].
-
-To create an inline link, create a set of parentheses immediately after the brackets and write your URL within the parentheses. (e.g., [GitHub](https://github.com/)). Relative paths are allowed in inline links.
-
-To create a reference link, use two sets of square brackets. [[my internal link|internal-ref]] will link to the internal reference internal-ref.
