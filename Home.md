@@ -6,7 +6,7 @@ This guide outlines the details for deploying the system in terms of the fibre c
 
 In order to connect up the PC and the FEM board, the corresponding port on the FEM and the PC needs to be connected together using a multimode fibre optic cable. On the FEM end, it needs to be fitted with an optical transceiver module. To connect the Data port on the PC with the Data port on the FEM, and the Control ports together, these items were ordered from FS.com:
 
-* 10m (33ft) MTP® FEMale 12 Fibres Type B Plenum (OFNP) OM4 50/125 Multimode Elite Trunk Cable
+* 10m (33ft) MTP® Female 12 Fibres Type B Plenum (OFNP) OM4 50/125 Multimode Elite Trunk Cable
 * Intel E40GQSFPSR Compatible 40GBASE-SR4 QSFP+ 850nm 150m MTP/MPO DOM Optical Transceiver Module
 
 ## Connecting the fibre-optic cables to the PC
@@ -64,6 +64,52 @@ Registers 0x00000000 through 0x00000002 configure the FEM and PC MAC adresses, i
     NIC2: flags=4099<UP,BROADCAST,MULTICAST>  mtu 9216
     DATA    inet 10.0.4.2  netmask 255.255.255.0  broadcast 10.0.4.255
             ether MS:33:22:11:00:LS  txqueuelen 1000  (Ethernet)
+
+To streamline the configuration of the UDP parameters in the FEM, the Python script `set_udp_registers.py` takes a json configuration file. This Python script resides in `/control/src/hexitec/test_ui/` along with a suitable json file, `fem_addresses.json`. The structure of the configuration file looks like:
+
+    {
+      "fem_0":
+      {
+        "fem":
+        {
+          "mac": "62:00:00:00:00:04",
+          "ip": "10.0.4.1",
+          "port": 61651
+        },
+        "pc":
+        {
+          "mac": "9c:69:b4:60:ba:ac",
+          "ip": "10.0.4.2",
+          "port": 61650
+        }
+      },
+      "fem_1":
+      {
+        "fem":
+        {
+          "mac": "88:00:00:10:00:11",
+          "ip": "225.205.3.101",
+          "port": 6551
+        },
+        "pc":
+        {
+          "mac": "FF:01:02:03:04:22",
+          "ip": "225.205.3.102",
+          "port": 6550
+        }
+      }
+    }
+
+
+It can be invoked in this way:
+
+    set_udp_registers.py <json_file> <fem_id>
+
+i.e.
+
+    set_udp_registers.py /path/to/hexitec/test_ui/fem_addresses.json 0
+
+Here `<fem_id>` represents which of the `fem_N` blocks are accessed in the configuration file. So the above example with `<fem_id>` set to 0 corresponds to `fem_0`.
 
 ## Anything else?
 
