@@ -111,8 +111,4 @@ i.e.
 
 Here `<fem_id>` represents which of the `fem_N` blocks are accessed in the configuration file. So the above example with `<fem_id>` set to 0 corresponds to `fem_0`.
 
-## Anything else?
-
-TBA
-
 ***
