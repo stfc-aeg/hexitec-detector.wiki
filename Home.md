@@ -112,3 +112,9 @@ i.e.
 Here `<fem_id>` represents which of the `fem_N` blocks are accessed in the configuration file. So the above example with `<fem_id>` set to 0 corresponds to `fem_0`.
 
 ***
+
+### J-tag connection
+
+In order to update the firmware, the relevant USB cable needs to be connected to the correct port on the side of the FEM. Of the two ports available, use the one furthest away from the side with the fibres connected to it. See picture below.
+
+![](https://github.com/stfc-aeg/hexitec-detector/blob/master/control/images/wiki_jtag.png)
