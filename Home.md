@@ -118,3 +118,31 @@ Here `<fem_id>` represents which of the `fem_N` blocks are accessed in the confi
 In order to update the firmware, the relevant USB cable needs to be connected to the correct port on the side of the FEM. Of the two ports available, use the one furthest away from the side with the fibres connected to it. See picture below.
 
 ![](https://github.com/stfc-aeg/hexitec-detector/blob/master/control/images/wiki_jtag.png)
+
+***
+
+# Miscellaneous
+
+## VSR Firmware Registers
+
+**Name  &nbsp;&nbsp; No.&nbsp; Description &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Value** <br>
+Reg128 0x80 Firmware Customer ID 01<br>
+Reg129 0x81 Firmware Project ID &nbsp;&nbsp;&nbsp;&nbsp;17 <br>
+Reg130 0x82 Firmware Version ID &nbsp;&nbsp;&nbsp;&nbsp;04 <br>
+<br>
+Values as of 2021/01/29
+
+## Register 0x24
+
+Register 36 0x24 - Dark Correction
+
+Default value is 0x28 (bits 5 & 3 set - i.e. VCAL is Disabled, ~~Spectroscopic~~Normal mode)
+
+0 - DC: overwrite average picture <br>
+1 - DC: capture average picture <br>
+2 - DC: enable DC Counting Mode <br>
+3 - DC: enable DC ~~Spectroscopic~~Normal Mode<br>
+4 - DC: send average picture <br>
+5 - DC: disable VCAL Pulse <br>
+6 - DC: TestMode <br>
+7 - DC: en triggered Frame in Counting Mode <br>
