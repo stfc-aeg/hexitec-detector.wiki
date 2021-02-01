@@ -125,22 +125,24 @@ In order to update the firmware, the relevant USB cable needs to be connected to
 
 ## VSR Firmware Registers
 
+The VSR Firmware has three different registers containing the following information:
+
 **Name  &nbsp;&nbsp; No.&nbsp; Description &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Value** <br>
 Reg128 0x80 Firmware Customer ID 01<br>
 Reg129 0x81 Firmware Project ID &nbsp;&nbsp;&nbsp;&nbsp;17 <br>
 Reg130 0x82 Firmware Version ID &nbsp;&nbsp;&nbsp;&nbsp;04 <br>
 <br>
-Values as of 2021/01/29
+Values current as of 2021/01/29
 
 ## Register 0x24
 
-Register 36 0x24 - Dark Correction
+Register 36, hexadecimal 0x24 controls the settings for Dark Correction. Spectroscopic is a legacy term from an older project where there was also a Counting Mode. While the documentation still refers to Spectroscopic Mode, think of it instead of as "Normal" mode as there is no Counting mode (and bit 2 is redundant) in this project.
 
-Default value is 0x28 (bits 5 & 3 set - i.e. VCAL is Disabled, ~~Spectroscopic~~Normal mode)
+Default value is 0x28 (bits 5 & 3 set - i.e. VCAL is Disabled, ~~Spectroscopic~~Normal mode selected)
 
 0 - DC: overwrite average picture <br>
 1 - DC: capture average picture <br>
-2 - DC: enable DC Counting Mode <br>
+~~2 - DC: enable DC Counting Mode~~ <br>
 3 - DC: enable DC ~~Spectroscopic~~Normal Mode<br>
 4 - DC: send average picture <br>
 5 - DC: disable VCAL Pulse <br>
