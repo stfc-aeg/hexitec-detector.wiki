@@ -1,3 +1,43 @@
+# Preparing the source code for Hexitec 2x6
+
+# HTTP requestable information
+
+## Preamble
+
+Odin's Web server is capable of handling HTTP requests, such as GET and PUT. Its parameter tree can be accessed from a shell:
+
+    curl -s <http://host/and/path/> | python -m json.tool
+
+Where the argument to `-s` is substituted as appropriate. Odin's parameter tree can be accessed at any given point, so the above invocation may return a single value or a nested structure. By post-pending `json.tool`, the output becomes more readable.
+
+## Information that can be requested from ODIN via HTTP
+
+The `Colour Detector Software Integration v2_1.docx` Document states:
+
+STFC will include the following in http commands and document how to:
+
+1. Detector status: Ready/Collecting Data
+2. Detector health: All voltages and temperatures are correct (not each value)
+3. Remaining Time: Collection time/frames remaining
+4. Check of collection time: Readback set collection time
+5. Check of filename and location: Readback set filename and location
+6. Check frame rate: Readback current frame rate
+7. Check if dark levels: Report when last collected
+8. Check HV bias: Report that HV bias is Off/On (not set value)
+
+The above can be accessed through, with the #comment denoting which of the above bullets any given line corresponds to:
+
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/daq_ready # 1.
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/in_progress # 1.
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/status/system_health # 2.
+    # 3. Met by dividing expected/received, processed/expected
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/frames_expected
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/frames_processed
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/frames_received
+    
+
+***
+
 # The Hexitec 2x2 Deployment Guide
 
 This guide outlines the details for deploying the system in terms of the fibre connections and network configuration requirements. It excludes the deeper details of configuring the network card on the PC itself.
