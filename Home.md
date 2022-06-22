@@ -38,7 +38,7 @@ These can be accessed with the commands below, where the # denotes which of the 
     curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/file_info # 5. file_name, file_dir respectively
     curl -s http://localhost:8888/api/0.1/hexitec/detector/fem/frame_rate # 6.
     curl -s http://localhost:8888/api/0.1/hexitec/detector/fem/offsets_timestamp # 7.
-    curl -s http://localhost:8888/api/0.1/hexitec/detector/fem/hv_bias # 8. Placeholder, dummy value until Hardware available
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/fem/hv_bias_enabled # 8. Placeholder, dummy value until Hardware available
 
 ***
 
