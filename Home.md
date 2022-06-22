@@ -8,11 +8,11 @@ Odin's Web server is capable of handling HTTP requests, such as GET and PUT. Its
 
     curl -s <http://host/and/path/> | python -m json.tool
 
-Where the argument to `-s` is substituted as appropriate. Odin's parameter tree can be accessed at any given point, so the above invocation may return a single value or a nested structure. By post-pending `json.tool`, the output becomes more readable.
+Where the argument to `-s` is substituted as appropriate. Odin's parameter tree can be accessed at multi points, so the above invocation may return a single value or a nested structure. By post-pending `json.tool`, the output becomes more readable.
 
 ## Information that can be requested from ODIN via HTTP
 
-The `Colour Detector Software Integration v2_1.docx` Document states:
+The `Colour Detector Software Integration v2_1.docx` document states:
 
 STFC will include the following in http commands and document how to:
 
@@ -25,16 +25,20 @@ STFC will include the following in http commands and document how to:
 7. Check if dark levels: Report when last collected
 8. Check HV bias: Report that HV bias is Off/On (not set value)
 
-The above can be accessed through, with the #comment denoting which of the above bullets any given line corresponds to:
+These can be accessed with the commands below, where the # denotes which of the above each line corresponds to:
 
     curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/daq_ready # 1.
     curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/in_progress # 1.
     curl -s http://localhost:8888/api/0.1/hexitec/detector/status/system_health # 2.
-    # 3. Met by dividing expected/received, processed/expected
-    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/frames_expected
-    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/frames_processed
-    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/frames_received
-    
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/fem/duration_remaining # 3. (Collection time remaining)
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/received_remaining # 3. (Collection frames remaining)
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/status/processed_remaining # (Additionally tracks frames left to be processed)
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/acquisition/duration # 4.
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/acquisition/duration_enable # 4. Must be True, or number of frames specified (_not_ duration)
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/daq/file_info # 5. file_name, file_dir respectively
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/fem/frame_rate # 6.
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/fem/offsets_timestamp # 7.
+    curl -s http://localhost:8888/api/0.1/hexitec/detector/fem/hv_bias # 8. Placeholder, dummy value until Hardware available
 
 ***
 
